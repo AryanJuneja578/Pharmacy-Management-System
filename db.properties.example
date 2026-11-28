@@ -1,0 +1,5 @@
+# Copy this file to db.properties and fill in the local MySQL account.
+db.url=jdbc:mysql://localhost:3306/pharmacy?serverTimezone=UTC
+db.test.url=jdbc:mysql://localhost:3306/pharmacy_test?serverTimezone=UTC
+db.user=pharmacy_app
+db.password=REPLACE_WITH_YOUR_LOCAL_PASSWORD
