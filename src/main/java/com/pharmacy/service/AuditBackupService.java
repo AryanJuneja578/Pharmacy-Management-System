@@ -37,9 +37,9 @@ public class AuditBackupService {
         private static final long serialVersionUID = 1L;
         private final LocalDateTime timestamp;
         private final String backupType;
-        private final List<? extends BaseEntity> records;
+        private final List<?> records;
 
-        public BackupSnapshot(String backupType, List<? extends BaseEntity> records) {
+        public BackupSnapshot(String backupType, List<?> records) {
             this.timestamp = LocalDateTime.now();
             this.backupType = backupType;
             this.records = records;
@@ -47,10 +47,10 @@ public class AuditBackupService {
 
         public LocalDateTime getTimestamp() { return timestamp; }
         public String getBackupType() { return backupType; }
-        public List<? extends BaseEntity> getRecords() { return records; }
+        public List<?> getRecords() { return records; }
     }
 
-    public File saveBackup(String backupType, List<? extends BaseEntity> records) throws IOException {
+    public File saveBackup(String backupType, List<?> records) throws IOException {
         String filename = "backup_" + backupType.toLowerCase().replaceAll("\\s+", "_") + ".ser";
         File file = new File(backupDir, filename);
 

@@ -94,6 +94,18 @@ public class SaleService {
         }
     }
 
+    public List<SaleReceipt> checkout(Long customerId, List<com.pharmacy.model.CartItem> items) throws Exception {
+        if (items == null || items.isEmpty()) {
+            throw new ValidationException("Cart is empty. Add at least one medicine before checkout.");
+        }
+        List<SaleReceipt> receipts = new ArrayList<>();
+        for (com.pharmacy.model.CartItem item : items) {
+            SaleReceipt receipt = sell(customerId, item.getMedicineId(), String.valueOf(item.getQuantity()));
+            receipts.add(receipt);
+        }
+        return receipts;
+    }
+
     private static List<Allocation> allocate(List<SellableBatch> batches, int requested) {
         int remaining = requested;
         List<Allocation> allocations = new ArrayList<>();
