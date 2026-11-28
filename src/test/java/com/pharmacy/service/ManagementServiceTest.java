@@ -2,6 +2,7 @@ package com.pharmacy.service;
 
 import com.pharmacy.dao.MedicineDao;
 import com.pharmacy.dao.SupplierDao;
+import com.pharmacy.dao.CustomerDao;
 import com.pharmacy.db.ConnectionProvider;
 import com.pharmacy.db.Database;
 import com.pharmacy.model.Medicine;
@@ -24,12 +25,14 @@ class ManagementServiceTest {
     private static final String TEST_PREFIX = "__management_test_";
     private static MedicineService medicines;
     private static SupplierService suppliers;
+    private static CustomerService customers;
     private static String testUrl;
     private static String username;
     private static String password;
 
     private final List<String> medicineNames = new ArrayList<>();
     private final List<String> supplierNames = new ArrayList<>();
+    private final List<String> customerNames = new ArrayList<>();
 
     @BeforeAll
     static void setUpTestDatabase() throws Exception {
@@ -48,6 +51,7 @@ class ManagementServiceTest {
         ConnectionProvider verifiedTestConnections = ManagementServiceTest::openVerifiedTestConnection;
         medicines = new MedicineService(new MedicineDao(verifiedTestConnections));
         suppliers = new SupplierService(new SupplierDao(verifiedTestConnections));
+        customers = new CustomerService(new CustomerDao(verifiedTestConnections));
     }
 
     @AfterEach
@@ -55,6 +59,7 @@ class ManagementServiceTest {
         try (Connection connection = openVerifiedTestConnection()) {
             deleteByNames(connection, "medicine", medicineNames);
             deleteByNames(connection, "supplier", supplierNames);
+            deleteByNames(connection, "customer", customerNames);
         }
     }
 
@@ -84,6 +89,9 @@ class ManagementServiceTest {
 
         medicines.deactivate(id);
         assertTrue(medicines.find(name).isEmpty());
+        assertFalse(medicines.find(name, true).getFirst().active());
+        medicines.reactivate(id);
+        assertTrue(medicines.find(name).getFirst().active());
     }
 
     @Test
@@ -120,6 +128,9 @@ class ManagementServiceTest {
 
         suppliers.deactivate(id);
         assertTrue(suppliers.find(name).isEmpty());
+        assertFalse(suppliers.find(name, true).getFirst().active());
+        suppliers.reactivate(id);
+        assertTrue(suppliers.find(name).getFirst().active());
     }
 
     @Test
@@ -128,6 +139,40 @@ class ManagementServiceTest {
         long id = suppliers.add(name, "+1 222-333-4444", "Address");
         suppliers.deactivate(id);
         assertThrows(IllegalArgumentException.class, () -> suppliers.add(" " + name.toUpperCase() + " ", " +1 222-333-4444 ", "Other address"));
+    }
+
+    @Test
+    void customerValidationRequiresNameAndValidPhone() {
+        assertThrows(IllegalArgumentException.class, () -> customers.add(" ", "1234567"));
+        assertThrows(IllegalArgumentException.class, () -> customers.add("Customer", " "));
+        assertThrows(IllegalArgumentException.class, () -> customers.add("Customer", "123456"));
+        assertThrows(IllegalArgumentException.class, () -> customers.add("Customer", "1234567x"));
+        assertThrows(IllegalArgumentException.class, () -> customers.add("x".repeat(201), "1234567"));
+        assertThrows(IllegalArgumentException.class, () -> customers.add("Customer", "+" + "1".repeat(16)));
+    }
+
+    @Test
+    void customerCanBeAddedEditedSearchedAndDeactivated() throws Exception {
+        String name = uniqueName(); customerNames.add(name);
+        long id = customers.add(" " + name + " ", " +1 234-567-890 ");
+        assertEquals(name, customers.find(name).getFirst().name());
+        assertEquals("+1 234-567-890", customers.find(name).getFirst().phone());
+        customers.edit(id, name, "987-654-3210");
+        assertEquals("987-654-3210", customers.find(name).getFirst().phone());
+        customers.deactivate(id);
+        assertTrue(customers.find(name).isEmpty());
+        assertFalse(customers.find(name, true).getFirst().active());
+        customers.reactivate(id);
+        assertTrue(customers.find(name).getFirst().active());
+    }
+
+    @Test
+    void duplicateCustomerIsRejectedEvenWhenExistingRecordIsInactive() throws Exception {
+        String name = uniqueName(); customerNames.add(name);
+        long id = customers.add(name, "+1 222-333-4444");
+        customers.deactivate(id);
+        assertThrows(IllegalArgumentException.class,
+                () -> customers.add(" " + name.toUpperCase() + " ", " +1 222-333-4444 "));
     }
 
     private static String uniqueName() { return TEST_PREFIX + UUID.randomUUID().toString().replace("-", ""); }

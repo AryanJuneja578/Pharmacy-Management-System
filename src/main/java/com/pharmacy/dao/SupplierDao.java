@@ -18,10 +18,14 @@ public class SupplierDao {
     public SupplierDao(ConnectionProvider connections) { this.connections = connections; }
 
     public List<Supplier> find(String nameSearch) throws Exception {
+        return find(nameSearch, false);
+    }
+
+    public List<Supplier> find(String nameSearch, boolean showInactive) throws Exception {
         String sql = "SELECT id,name,phone,address,active FROM supplier " +
-                "WHERE active=TRUE AND LOWER(name) LIKE LOWER(?) ORDER BY name";
+                "WHERE (?=TRUE OR active=TRUE) AND LOWER(name) LIKE LOWER(?) ORDER BY name";
         try (Connection connection = connections.open(); PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, "%" + nameSearch.strip() + "%");
+            statement.setBoolean(1, showInactive); statement.setString(2, "%" + nameSearch.strip() + "%");
             try (ResultSet rows = statement.executeQuery()) {
                 List<Supplier> suppliers = new ArrayList<>();
                 while (rows.next()) suppliers.add(map(rows));
@@ -60,6 +64,13 @@ public class SupplierDao {
 
     public void deactivate(long id) throws Exception {
         try (Connection connection = connections.open(); PreparedStatement statement = connection.prepareStatement("UPDATE supplier SET active=FALSE WHERE id=?")) {
+            statement.setLong(1, id);
+            if (statement.executeUpdate() == 0 && !exists(connection, id)) throw new SQLException("The selected supplier no longer exists.");
+        }
+    }
+
+    public void reactivate(long id) throws Exception {
+        try (Connection connection = connections.open(); PreparedStatement statement = connection.prepareStatement("UPDATE supplier SET active=TRUE WHERE id=?")) {
             statement.setLong(1, id);
             if (statement.executeUpdate() == 0 && !exists(connection, id)) throw new SQLException("The selected supplier no longer exists.");
         }

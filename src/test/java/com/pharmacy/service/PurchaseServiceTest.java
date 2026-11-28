@@ -154,6 +154,25 @@ class PurchaseServiceTest {
     }
 
     @Test
+    void rejectsFuturePurchaseDate() throws Exception {
+        LocalDate today = LocalDate.now();
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> purchases.create(supplierId, testLabel + " future invoice", today.plusDays(1), medicineId,
+                        batchName("future-purchase"), today.minusDays(10), today.plusDays(30), "1", "1.00", "2.00"));
+        assertEquals("Purchase date cannot be in the future.", error.getMessage());
+        assertEquals(0, purchaseCount());
+    }
+
+    @Test
+    void rejectsFutureManufacturingDate() throws Exception {
+        LocalDate today = LocalDate.now();
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> create(batchName("future-manufacturing"), today.plusDays(1), today.plusDays(30), "1", "1.00", "2.00"));
+        assertEquals("Manufacturing date cannot be in the future.", error.getMessage());
+        assertEquals(0, purchaseCount());
+    }
+
+    @Test
     void quantityAndPriceInputsAreValidated() throws Exception {
         LocalDate manufacturingDate = LocalDate.now().minusDays(10);
         LocalDate expiryDate = LocalDate.now().plusDays(10);

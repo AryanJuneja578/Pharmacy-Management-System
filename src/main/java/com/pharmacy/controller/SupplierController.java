@@ -12,12 +12,14 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.CheckBox;
 
 public class SupplierController {
     @FXML private TableView<Supplier> recordsTable;
-    @FXML private TableColumn<Supplier, String> nameColumn, phoneColumn, addressColumn;
+    @FXML private TableColumn<Supplier, String> nameColumn, phoneColumn, addressColumn, statusColumn;
     @FXML private TextField searchField, nameField, phoneField, addressField;
-    @FXML private Button deactivateButton;
+    @FXML private Button deactivateButton, reactivateButton;
+    @FXML private CheckBox showInactiveCheckBox;
     @FXML private Label statusLabel;
 
     private final SupplierService service = new SupplierService();
@@ -27,11 +29,13 @@ public class SupplierController {
         nameColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().name()));
         phoneColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().phone()));
         addressColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().address()));
+        statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().active() ? "Active" : "Inactive"));
         recordsTable.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, selected) -> select(selected));
         refresh();
     }
 
     @FXML private void search() { refresh(); }
+    @FXML private void toggleInactive() { refresh(); }
 
     @FXML private void add() {
         try {
@@ -67,9 +71,16 @@ public class SupplierController {
         statusLabel.setText("Form and selection cleared.");
     }
 
+    @FXML private void reactivate() {
+        Supplier selected = recordsTable.getSelectionModel().getSelectedItem();
+        if (selected == null || selected.active()) return;
+        try { service.reactivate(selected.id()); refreshAfterChange("Supplier reactivated."); }
+        catch (Exception e) { showFailure(e); }
+    }
+
     private boolean refresh() {
         try {
-            recordsTable.getItems().setAll(service.find(searchField.getText()));
+            recordsTable.getItems().setAll(service.find(searchField.getText(), showInactiveCheckBox.isSelected()));
             return true;
         } catch (Exception e) { showFailure(e); return false; }
     }
@@ -82,7 +93,8 @@ public class SupplierController {
 
     private void select(Supplier selected) {
         boolean hasSelection = selected != null;
-        deactivateButton.setDisable(!hasSelection);
+        deactivateButton.setDisable(!hasSelection || !selected.active());
+        reactivateButton.setDisable(!hasSelection || selected.active());
         if (!hasSelection) { clearFields(); return; }
         nameField.setText(selected.name()); phoneField.setText(selected.phone()); addressField.setText(selected.address());
         statusLabel.setText("Selected supplier.");

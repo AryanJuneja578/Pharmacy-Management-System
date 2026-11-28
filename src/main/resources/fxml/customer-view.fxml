@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.CustomerController" style="-fx-background-color: #f7f9fc;">
+    <top><VBox spacing="10" style="-fx-padding: 4 0 14 0;">
+        <Label text="Customers" style="-fx-font-size: 25px; -fx-font-weight: bold;" />
+        <HBox spacing="8" alignment="CENTER_LEFT"><TextField fx:id="searchField" promptText="Search by customer name" onAction="#search" HBox.hgrow="ALWAYS"/><Button text="Search" onAction="#search"/><CheckBox fx:id="showInactiveCheckBox" text="Show inactive" onAction="#toggleInactive"/></HBox>
+    </VBox></top>
+    <center><HBox spacing="16">
+        <TableView fx:id="recordsTable" HBox.hgrow="ALWAYS"><columns><TableColumn fx:id="nameColumn" text="Name" prefWidth="200"/><TableColumn fx:id="phoneColumn" text="Phone" prefWidth="150"/><TableColumn fx:id="statusColumn" text="Status" prefWidth="75"/></columns></TableView>
+        <VBox spacing="8" prefWidth="250" minWidth="230" style="-fx-padding: 12; -fx-background-color: white; -fx-border-color: #dce2ea; -fx-border-radius: 5;">
+            <Label text="Customer details" style="-fx-font-size: 16px; -fx-font-weight: bold;"/><TextField fx:id="nameField" promptText="Name *"/><TextField fx:id="phoneField" promptText="Phone *"/>
+            <Button text="Add customer" onAction="#add" maxWidth="Infinity"/><Button text="Save changes" onAction="#edit" maxWidth="Infinity"/>
+            <Button fx:id="deactivateButton" text="Deactivate" onAction="#deactivate" maxWidth="Infinity" disable="true"/><Button fx:id="reactivateButton" text="Reactivate" onAction="#reactivate" maxWidth="Infinity" disable="true"/><Button text="Clear form and selection" onAction="#clearForm" maxWidth="Infinity"/>
+        </VBox>
+    </HBox></center>
+    <bottom><Label fx:id="statusLabel" wrapText="true" style="-fx-padding: 10 0 0 0; -fx-text-fill: #344054;"/></bottom>
+</BorderPane>

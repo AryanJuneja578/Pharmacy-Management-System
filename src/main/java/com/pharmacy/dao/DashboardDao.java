@@ -20,7 +20,8 @@ public class DashboardDao {
     public DashboardData load(LocalDate today) throws Exception {
         List<LowStockMedicine> low = new ArrayList<>();
         String lowSql = "SELECT m.name,m.unit,m.reorder_level,COALESCE(SUM(CASE WHEN b.expiry_date>=? THEN b.quantity ELSE 0 END),0) AS sellable " +
-                "FROM medicine m LEFT JOIN batch b ON b.medicine_id=m.id GROUP BY m.id,m.name,m.unit,m.reorder_level " +
+                "FROM medicine m LEFT JOIN batch b ON b.medicine_id=m.id WHERE m.active=TRUE " +
+                "GROUP BY m.id,m.name,m.unit,m.reorder_level " +
                 "HAVING sellable<=m.reorder_level ORDER BY m.name";
         List<DashboardBatch> expired = new ArrayList<>();
         List<DashboardBatch> expiring = new ArrayList<>();

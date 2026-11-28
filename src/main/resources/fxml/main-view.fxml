@@ -14,7 +14,6 @@
         <Button text="Purchases" onAction="#showPurchases" maxWidth="Infinity" />
         <Button text="Inventory" onAction="#showInventory" maxWidth="Infinity" />
         <Button text="Sales" onAction="#showSales" maxWidth="Infinity" />
-        <Button text="Reports" onAction="#showReports" maxWidth="Infinity" />
     </VBox></left>
     <center><StackPane fx:id="contentArea" style="-fx-padding: 24;" /></center>
 </BorderPane>

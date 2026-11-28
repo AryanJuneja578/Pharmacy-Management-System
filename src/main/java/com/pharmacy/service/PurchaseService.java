@@ -23,6 +23,8 @@ public class PurchaseService {
         if (purchaseDate == null) throw new IllegalArgumentException("Purchase date is required.");
         if (mfgDate == null) throw new IllegalArgumentException("Manufacturing date is required.");
         if (expiryDate == null) throw new IllegalArgumentException("Expiry date is required.");
+        if (purchaseDate.isAfter(LocalDate.now())) throw new IllegalArgumentException("Purchase date cannot be in the future.");
+        if (mfgDate.isAfter(LocalDate.now())) throw new IllegalArgumentException("Manufacturing date cannot be in the future.");
         if (!expiryDate.isAfter(mfgDate)) throw new IllegalArgumentException("Expiry date must be after manufacturing date.");
         if (expiryDate.isBefore(LocalDate.now())) throw new IllegalArgumentException("This batch is already expired.");
         int parsedQuantity = parseQuantity(quantity);

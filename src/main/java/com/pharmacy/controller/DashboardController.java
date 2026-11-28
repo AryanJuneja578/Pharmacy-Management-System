@@ -9,7 +9,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 
 public class DashboardController {
     @FXML private TableView<LowStockMedicine> lowStockTable;
@@ -31,10 +31,10 @@ public class DashboardController {
     private final DashboardService dashboard = new DashboardService();
 
     @FXML private void initialize() {
-        lowNameColumn.setCellValueFactory(new PropertyValueFactory<>("name"));
-        lowUnitColumn.setCellValueFactory(new PropertyValueFactory<>("unit"));
-        reorderColumn.setCellValueFactory(new PropertyValueFactory<>("reorderLevel"));
-        stockColumn.setCellValueFactory(new PropertyValueFactory<>("sellableQuantity"));
+        lowNameColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().name()));
+        lowUnitColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unit()));
+        reorderColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().reorderLevel()));
+        stockColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().sellableQuantity()));
         setBatchColumns(expiredMedicineColumn, expiredBatchColumn, expiredDateColumn, expiredQuantityColumn);
         setBatchColumns(soonMedicineColumn, soonBatchColumn, soonDateColumn, soonQuantityColumn);
         refresh();
@@ -53,9 +53,9 @@ public class DashboardController {
     private static void setBatchColumns(TableColumn<DashboardBatch, String> medicine,
             TableColumn<DashboardBatch, String> batch, TableColumn<DashboardBatch, java.time.LocalDate> expiry,
             TableColumn<DashboardBatch, Integer> quantity) {
-        medicine.setCellValueFactory(new PropertyValueFactory<>("medicineName"));
-        batch.setCellValueFactory(new PropertyValueFactory<>("batchNumber"));
-        expiry.setCellValueFactory(new PropertyValueFactory<>("expiryDate"));
-        quantity.setCellValueFactory(new PropertyValueFactory<>("quantity"));
+        medicine.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().medicineName()));
+        batch.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().batchNumber()));
+        expiry.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().expiryDate()));
+        quantity.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().quantity()));
     }
 }

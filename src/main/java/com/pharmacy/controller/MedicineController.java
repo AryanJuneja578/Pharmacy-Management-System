@@ -12,13 +12,15 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 
 public class MedicineController {
     @FXML private TableView<Medicine> recordsTable;
-    @FXML private TableColumn<Medicine, String> nameColumn, manufacturerColumn, categoryColumn, unitColumn;
+    @FXML private TableColumn<Medicine, String> nameColumn, manufacturerColumn, categoryColumn, unitColumn, statusColumn;
     @FXML private TableColumn<Medicine, Number> reorderLevelColumn;
     @FXML private TextField searchField, nameField, manufacturerField, categoryField, unitField, reorderLevelField;
-    @FXML private Button deactivateButton;
+    @FXML private Button deactivateButton, reactivateButton;
+    @FXML private CheckBox showInactiveCheckBox;
     @FXML private Label statusLabel;
 
     private final MedicineService service = new MedicineService();
@@ -30,11 +32,13 @@ public class MedicineController {
         categoryColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().category()));
         unitColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().unit()));
         reorderLevelColumn.setCellValueFactory(cell -> new javafx.beans.property.ReadOnlyIntegerWrapper(cell.getValue().reorderLevel()));
+        statusColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().active() ? "Active" : "Inactive"));
         recordsTable.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, selected) -> select(selected));
         refresh();
     }
 
     @FXML private void search() { refresh(); }
+    @FXML private void toggleInactive() { refresh(); }
 
     @FXML private void add() {
         try {
@@ -70,9 +74,16 @@ public class MedicineController {
         statusLabel.setText("Form and selection cleared.");
     }
 
+    @FXML private void reactivate() {
+        Medicine selected = recordsTable.getSelectionModel().getSelectedItem();
+        if (selected == null || selected.active()) return;
+        try { service.reactivate(selected.id()); refreshAfterChange("Medicine reactivated."); }
+        catch (Exception e) { showFailure(e); }
+    }
+
     private boolean refresh() {
         try {
-            recordsTable.getItems().setAll(service.find(searchField.getText()));
+            recordsTable.getItems().setAll(service.find(searchField.getText(), showInactiveCheckBox.isSelected()));
             return true;
         } catch (Exception e) { showFailure(e); return false; }
     }
@@ -85,7 +96,8 @@ public class MedicineController {
 
     private void select(Medicine selected) {
         boolean hasSelection = selected != null;
-        deactivateButton.setDisable(!hasSelection);
+        deactivateButton.setDisable(!hasSelection || !selected.active());
+        reactivateButton.setDisable(!hasSelection || selected.active());
         if (!hasSelection) { clearFields(); return; }
         nameField.setText(selected.name()); manufacturerField.setText(selected.manufacturer());
         categoryField.setText(selected.category()); unitField.setText(selected.unit());

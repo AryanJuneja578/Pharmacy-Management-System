@@ -43,3 +43,23 @@ mvn test
 ```
 
 The repeat-startup test checks that an existing row remains, then removes only its unique test row after re-verifying the active schema is `pharmacy_test`. Constraint fixtures are rolled back.
+
+## Working features
+
+- Medicine and supplier management, including search, edit, deactivate, and reactivation.
+- Customer management with name and phone, including search, edit, deactivate, and reactivation.
+- Purchases for one medicine per purchase. A matching batch can be restocked only when its dates and prices match.
+- Inventory by batch, FEFO sales without a linked customer, and a simple bill after each sale.
+- Dashboard lists low sellable stock, expired batches with stock, and batches expiring within 60 days.
+- Management lists hide inactive records by default and can show them with the “Show inactive” option.
+
+## Short demo order
+
+1. Add a supplier and a medicine with a reorder level.
+2. Record a purchase for that medicine with a unique batch number, valid manufacturing/expiry dates, quantity, and prices.
+3. Check Inventory and the Dashboard alerts.
+4. Sell a quantity of that medicine and review the bill and updated inventory.
+
+## Not built
+
+Reports, expired-stock disposal, linking customers to sales, purchase editing, returns, and other features outside the current foundation are not built.

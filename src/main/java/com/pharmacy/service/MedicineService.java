@@ -15,6 +15,10 @@ public class MedicineService {
         return medicines.find(nameSearch == null ? "" : nameSearch.strip());
     }
 
+    public List<Medicine> find(String nameSearch, boolean showInactive) throws Exception {
+        return medicines.find(nameSearch == null ? "" : nameSearch.strip(), showInactive);
+    }
+
     public long add(String name, String manufacturer, String category, String unit, String reorderLevel) throws Exception {
         MedicineInput input = validate(name, manufacturer, category, unit, reorderLevel);
         rejectDuplicate(input, 0);
@@ -28,6 +32,7 @@ public class MedicineService {
     }
 
     public void deactivate(long id) throws Exception { medicines.deactivate(id); }
+    public void reactivate(long id) throws Exception { medicines.reactivate(id); }
 
     private void rejectDuplicate(MedicineInput input, long excludedId) throws Exception {
         if (medicines.duplicate(input.name(), input.manufacturer(), excludedId)) {

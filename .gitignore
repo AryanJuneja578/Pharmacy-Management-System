@@ -2,6 +2,7 @@
 db.properties
 *.properties.local
 !db.properties.example
+AGENTS.md
 
 # Build outputs & target directory
 target/

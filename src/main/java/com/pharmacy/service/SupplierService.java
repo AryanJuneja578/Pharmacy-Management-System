@@ -15,6 +15,10 @@ public class SupplierService {
         return suppliers.find(nameSearch == null ? "" : nameSearch.strip());
     }
 
+    public List<Supplier> find(String nameSearch, boolean showInactive) throws Exception {
+        return suppliers.find(nameSearch == null ? "" : nameSearch.strip(), showInactive);
+    }
+
     public long add(String name, String phone, String address) throws Exception {
         SupplierInput input = validate(name, phone, address);
         rejectDuplicate(input, 0);
@@ -28,6 +32,7 @@ public class SupplierService {
     }
 
     public void deactivate(long id) throws Exception { suppliers.deactivate(id); }
+    public void reactivate(long id) throws Exception { suppliers.reactivate(id); }
 
     private void rejectDuplicate(SupplierInput input, long excludedId) throws Exception {
         if (suppliers.duplicate(input.name(), input.phone(), excludedId)) {
