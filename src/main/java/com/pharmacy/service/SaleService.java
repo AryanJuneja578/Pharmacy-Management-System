@@ -29,7 +29,7 @@ public class SaleService {
     private final CustomerDao customers;
 
     public SaleService() {
-        this(new JdbcSaleDao(), new JdbcCustomerDao());
+        this(com.pharmacy.dao.DaoFactory.getSaleDao(), com.pharmacy.dao.DaoFactory.getCustomerDao());
     }
 
     public SaleService(SaleDao sales) {

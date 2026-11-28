@@ -11,6 +11,7 @@ import com.pharmacy.db.Database;
 import com.pharmacy.model.Medicine;
 import com.pharmacy.model.Supplier;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -39,6 +40,8 @@ class ManagementServiceTest {
 
     @BeforeAll
     static void setUpTestDatabase() throws Exception {
+        Assumptions.assumeTrue(Database.isTestDatabaseAvailable(),
+                "Skipping MySQL management test: db.properties missing or database server unreachable.");
         Properties settings = Database.loadSettings();
         testUrl = Database.requiredSetting(settings, "db.test.url");
         username = Database.requiredSetting(settings, "db.user");

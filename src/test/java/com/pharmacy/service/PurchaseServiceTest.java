@@ -37,6 +37,8 @@ class PurchaseServiceTest {
 
     @BeforeAll
     static void setUpTestDatabase() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(Database.isTestDatabaseAvailable(),
+                "Skipping MySQL purchase test: db.properties missing or database server unreachable.");
         Properties settings = Database.loadSettings();
         testUrl = Database.requiredSetting(settings, "db.test.url");
         username = Database.requiredSetting(settings, "db.user");

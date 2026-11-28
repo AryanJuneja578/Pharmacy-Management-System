@@ -16,7 +16,7 @@ public class InventoryService {
     private final InventoryDao inventory;
 
     public InventoryService() {
-        this(new JdbcInventoryDao());
+        this(com.pharmacy.dao.DaoFactory.getInventoryDao());
     }
 
     public InventoryService(InventoryDao inventory) {

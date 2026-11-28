@@ -18,7 +18,7 @@ public class DisposalService {
     private final DisposalDao disposals;
 
     public DisposalService() {
-        this(new JdbcDisposalDao());
+        this(com.pharmacy.dao.DaoFactory.getDisposalDao());
     }
 
     public DisposalService(DisposalDao disposals) {

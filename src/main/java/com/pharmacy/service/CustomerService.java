@@ -18,7 +18,7 @@ public class CustomerService {
     private final CustomerDao customers;
 
     public CustomerService() {
-        this(new JdbcCustomerDao());
+        this(com.pharmacy.dao.DaoFactory.getCustomerDao());
     }
 
     public CustomerService(CustomerDao customers) {

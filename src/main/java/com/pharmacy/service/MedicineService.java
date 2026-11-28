@@ -18,7 +18,7 @@ public class MedicineService {
     private final MedicineDao medicines;
 
     public MedicineService() {
-        this(new JdbcMedicineDao());
+        this(com.pharmacy.dao.DaoFactory.getMedicineDao());
     }
 
     public MedicineService(MedicineDao medicines) {

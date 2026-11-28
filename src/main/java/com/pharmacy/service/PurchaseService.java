@@ -19,7 +19,7 @@ public class PurchaseService {
     private final PurchaseDao purchases;
 
     public PurchaseService() {
-        this(new JdbcPurchaseDao());
+        this(com.pharmacy.dao.DaoFactory.getPurchaseDao());
     }
 
     public PurchaseService(PurchaseDao purchases) {

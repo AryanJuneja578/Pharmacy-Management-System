@@ -18,7 +18,7 @@ public class SupplierService {
     private final SupplierDao suppliers;
 
     public SupplierService() {
-        this(new JdbcSupplierDao());
+        this(com.pharmacy.dao.DaoFactory.getSupplierDao());
     }
 
     public SupplierService(SupplierDao suppliers) {

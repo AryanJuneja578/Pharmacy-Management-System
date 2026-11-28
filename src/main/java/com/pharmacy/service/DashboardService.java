@@ -16,7 +16,7 @@ public class DashboardService {
     private final DashboardDao dashboard;
 
     public DashboardService() {
-        this(new JdbcDashboardDao());
+        this(com.pharmacy.dao.DaoFactory.getDashboardDao());
     }
 
     public DashboardService(DashboardDao dashboard) {
