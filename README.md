@@ -1,24 +1,59 @@
 # Pharmacy Management System
 
-Java 25, JavaFX 25, Maven, and MySQL 8.0.16 or newer. Startup creates missing InnoDB tables without dropping or replacing data; an incompatible older table is reported for manual review. Money is stored as integer paise (`BIGINT`), and dates use MySQL `DATE`.
+A desktop application built in Core Java and JavaFX for managing medicine inventory, supplier purchases, multi-item retail sales, stock disposals, and financial records. Developed as an enterprise Java semester project for UCS553.
 
-## MySQL setup
+The project connects to a MySQL database using JDBC, stores monetary amounts as integer paise (`BIGINT`) to avoid floating-point errors, and enforces strict relational integrity (such as batch expiry dates and foreign keys).
 
-Run as a MySQL administrator. Replace the example password locally before executing. The account receives privileges only on the two project databases.
+---
+
+## Key Features
+
+- **Medicine & Supplier Management:** Add, update, search, deactivate, and reactivate medicines and suppliers.
+- **Customer Records:** Track customer names and phone numbers, with full support for associating customers with retail sales.
+- **Purchase & Stock Inwarding:** Record inward medicine batches from suppliers with batch numbers, manufacturing dates, expiry dates, purchase prices, and selling prices.
+- **Multi-Item Sales & Billing Counter:** Add multiple medicines to a shopping cart, associate an optional customer, calculate totals, and complete sales with atomic stock depletion.
+- **FEFO Inventory Depletion:** Uses First-Expiry, First-Out (FEFO) logic to automatically deduct stock from the earliest expiring batches first.
+- **Invoice & Bill Printing:** Automatically exports itemized tax invoices to the `receipts/` directory using Java Character Streams (`BufferedWriter` / `FileWriter`).
+- **Expired & Damaged Stock Disposal:** Track and write off expired or damaged batches to the database `stock_disposal` table, decrementing batch stock atomically.
+- **Serialized Audit Backups:** Create binary backup snapshots of inventory data to the `backups/` directory using Java Object Serialization (`ObjectOutputStream`).
+- **Dashboard Alerts:** Real-time visibility into low-stock medicines, expired batches, and batches nearing expiry (within 30 days).
+- **Audit Logging:** System operations and database transactions are automatically logged to `logs/pharmacy.log` using standard `java.util.logging`.
+
+---
+
+## Course Concepts Demonstrated (UCS553)
+
+| Concept | Implementation in Project |
+| :--- | :--- |
+| **Object-Oriented Design** | Abstract `BaseEntity` and `Person` classes inherited by `Customer`, `Supplier`, and `Medicine`. Encapsulation with private fields and validated accessors. |
+| **DAO Design Pattern** | DAO interfaces (`MedicineDao`, `CustomerDao`, etc.) implemented by `JdbcMedicineDao`, `JdbcCustomerDao`, etc., promoting loose coupling. |
+| **Generics & Interfaces** | `GenericDao<T, ID>` defining generic CRUD contracts with type safety. |
+| **Custom Checked Exceptions** | `PharmacyException` hierarchy (`ValidationException`, `InsufficientStockException`, `DuplicateEntityException`, `EntityNotFoundException`) instead of generic exceptions. |
+| **File Handling (Character Streams)** | `ReceiptExportService` formats and writes customer bills to disk using `BufferedWriter` and `FileWriter`. |
+| **Object Serialization** | `AuditBackupService` serializes and restores inventory snapshots to `.ser` files using `ObjectOutputStream` and `ObjectInputStream`. |
+| **Collections & Comparators** | `ArrayList` for datasets, `ObservableList` for JavaFX tables, and custom `Comparator` for FEFO batch sorting. |
+| **JDBC & Transactions** | Multi-step purchase and sale operations managed with `setAutoCommit(false)`, `commit()`, and `rollback()` inside `PreparedStatement`. |
+| **Logging Framework** | `AppLogger` using standard `java.util.logging` (JUL) writing to rolling log files. |
+| **JavaFX Event-Driven UI** | Multi-screen application built using FXML, `TableView`, listeners, and dialogs. |
+
+---
+
+## Setup and Database Configuration
+
+### 1. MySQL Setup
+Run the following SQL commands in your MySQL client (version 8.0.16 or newer):
 
 ```sql
 CREATE DATABASE pharmacy CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 CREATE DATABASE pharmacy_test CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER 'pharmacy_app'@'localhost' IDENTIFIED BY 'choose_a_local_password';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
-    ON pharmacy.* TO 'pharmacy_app'@'localhost';
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
-    ON pharmacy_test.* TO 'pharmacy_app'@'localhost';
+
+CREATE USER 'pharmacy_app'@'localhost' IDENTIFIED BY 'your_local_password';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON pharmacy.* TO 'pharmacy_app'@'localhost';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON pharmacy_test.* TO 'pharmacy_app'@'localhost';
 ```
 
-For a remote server, set the MySQL account host appropriately and use that server address in both JDBC URLs.
-
-Copy `db.properties.example` to `db.properties` and fill in both URLs, the account name, and the password you chose:
+### 2. Configure Properties
+Copy `db.properties.example` to `db.properties` in the root folder and update your credentials:
 
 ```properties
 db.url=jdbc:mysql://localhost:3306/pharmacy?serverTimezone=UTC
@@ -27,39 +62,37 @@ db.user=pharmacy_app
 db.password=your_local_password
 ```
 
-`db.properties` is ignored by Git. The application checks that it is connected to `pharmacy` and that the MySQL server is at least 8.0.16. Database tests require `db.test.url` to explicitly select `pharmacy_test`, then verify the actual connected database before schema setup or test writes. No test connects to the app database.
+Note: `db.properties` is ignored by git to protect local passwords.
 
-## Build and run
+---
+
+## Build and Run
+
+To compile and launch the JavaFX application:
 
 ```sh
 mvn clean test-compile
-mvn clean javafx:run
+mvn javafx:run
 ```
 
-Once the test schema exists and credentials are configured, run the database tests with:
+To execute unit and integration tests against `pharmacy_test`:
 
 ```sh
 mvn test
 ```
 
-The repeat-startup test checks that an existing row remains, then removes only its unique test row after re-verifying the active schema is `pharmacy_test`. Constraint fixtures are rolled back.
+---
 
-## Working features
+## Project Structure
 
-- Medicine and supplier management, including search, edit, deactivate, and reactivation.
-- Customer management with name and phone, including search, edit, deactivate, and reactivation.
-- Purchases for one medicine per purchase. A matching batch can be restocked only when its dates and prices match.
-- Inventory by batch, FEFO sales without a linked customer, and a simple bill after each sale.
-- Dashboard lists low sellable stock, expired batches with stock, and batches expiring within 60 days.
-- Management lists hide inactive records by default and can show them with the “Show inactive” option.
-
-## Short demo order
-
-1. Add a supplier and a medicine with a reorder level.
-2. Record a purchase for that medicine with a unique batch number, valid manufacturing/expiry dates, quantity, and prices.
-3. Check Inventory and the Dashboard alerts.
-4. Sell a quantity of that medicine and review the bill and updated inventory.
-
-## Not built
-
-Reports, expired-stock disposal, linking customers to sales, purchase editing, returns, and other features outside the current foundation are not built.
+```
+src/main/java/com/pharmacy/
+├── Main.java               # JavaFX Application entry point
+├── controller/             # UI controllers for each FXML screen
+├── dao/                    # DAO interfaces and JDBC implementations
+├── db/                     # Database connection provider and schema setup
+├── exception/              # Custom checked and unchecked exception hierarchy
+├── model/                  # Domain entities (BaseEntity, Person, Medicine, etc.)
+├── service/                # Business logic, validations, and file exports
+└── util/                   # Logging utility (java.util.logging)
+```
