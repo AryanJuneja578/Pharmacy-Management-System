@@ -1,6 +1,8 @@
 package com.pharmacy.service;
 
 import com.pharmacy.dao.InventoryDao;
+import com.pharmacy.dao.JdbcInventoryDao;
+import com.pharmacy.dao.JdbcPurchaseDao;
 import com.pharmacy.dao.PurchaseDao;
 import com.pharmacy.db.ConnectionProvider;
 import com.pharmacy.db.Database;
@@ -48,8 +50,8 @@ class PurchaseServiceTest {
         }
         Database.initializeForTests(testUrl, username, password);
         ConnectionProvider verifiedTestConnections = PurchaseServiceTest::openVerifiedTestConnection;
-        purchases = new PurchaseService(new PurchaseDao(verifiedTestConnections));
-        inventory = new InventoryService(new InventoryDao(verifiedTestConnections));
+        purchases = new PurchaseService(new JdbcPurchaseDao(verifiedTestConnections));
+        inventory = new InventoryService(new JdbcInventoryDao(verifiedTestConnections));
     }
 
     @BeforeEach
