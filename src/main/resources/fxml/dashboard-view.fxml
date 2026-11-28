@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.DashboardController" spacing="8" style="-fx-padding: 12;">
+    <Label text="Dashboard" style="-fx-font-size: 22px; -fx-font-weight: bold;"/><Button text="Refresh" onAction="#refresh"/>
+    <Label text="Low-stock medicines (sellable stock at or below reorder level)" style="-fx-font-weight: bold;"/>
+    <TableView fx:id="lowStockTable" prefHeight="150"><columns><TableColumn fx:id="lowNameColumn" text="Medicine" prefWidth="220"/><TableColumn fx:id="lowUnitColumn" text="Unit"/><TableColumn fx:id="stockColumn" text="Sellable stock"/><TableColumn fx:id="reorderColumn" text="Reorder level"/></columns></TableView>
+    <Label text="Expired batches with stock" style="-fx-font-weight: bold;"/>
+    <TableView fx:id="expiredTable" prefHeight="140"><columns><TableColumn fx:id="expiredMedicineColumn" text="Medicine" prefWidth="180"/><TableColumn fx:id="expiredBatchColumn" text="Batch"/><TableColumn fx:id="expiredDateColumn" text="Expiry"/><TableColumn fx:id="expiredQuantityColumn" text="Quantity"/></columns></TableView>
+    <Label text="Batches expiring within 60 days" style="-fx-font-weight: bold;"/>
+    <TableView fx:id="expiringTable" prefHeight="140"><columns><TableColumn fx:id="soonMedicineColumn" text="Medicine" prefWidth="180"/><TableColumn fx:id="soonBatchColumn" text="Batch"/><TableColumn fx:id="soonDateColumn" text="Expiry"/><TableColumn fx:id="soonQuantityColumn" text="Quantity"/></columns></TableView>
+    <Label fx:id="errorLabel" wrapText="true" style="-fx-text-fill: #b42318;"/>
+</VBox>

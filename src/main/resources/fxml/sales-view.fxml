@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.SalesController" spacing="12" style="-fx-padding: 18;">
+    <Label text="New sale" style="-fx-font-size: 22px; -fx-font-weight: bold;" />
+    <HBox spacing="10"><Label text="Medicine"/><ComboBox fx:id="medicineBox" prefWidth="260"/><Label text="Quantity"/><TextField fx:id="quantityField" promptText="Whole number" prefWidth="130"/><Button text="Save sale" onAction="#saveSale"/></HBox>
+    <Label fx:id="errorLabel" wrapText="true" style="-fx-text-fill: #b42318;" />
+</VBox>

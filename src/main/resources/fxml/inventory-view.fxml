@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.InventoryController" style="-fx-background-color: #f7f9fc;">
+    <top><VBox spacing="5" style="-fx-padding: 4 0 14 0;">
+        <Label text="Inventory" style="-fx-font-size: 25px; -fx-font-weight: bold;" />
+        <Label text="Stock quantities are shown by batch." style="-fx-text-fill: #667085;" />
+    </VBox></top>
+    <center><TableView fx:id="inventoryTable">
+        <columns>
+            <TableColumn fx:id="medicineColumn" text="Medicine" prefWidth="220" />
+            <TableColumn fx:id="batchColumn" text="Batch number" prefWidth="160" />
+            <TableColumn fx:id="mfgDateColumn" text="Manufacturing date" prefWidth="160" />
+            <TableColumn fx:id="expiryDateColumn" text="Expiry date" prefWidth="160" />
+            <TableColumn fx:id="quantityColumn" text="Quantity" prefWidth="110" />
+        </columns>
+    </TableView></center>
+    <bottom><Label fx:id="statusLabel" wrapText="true" style="-fx-padding: 10 0 0 0; -fx-text-fill: #344054;" /></bottom>
+</BorderPane>

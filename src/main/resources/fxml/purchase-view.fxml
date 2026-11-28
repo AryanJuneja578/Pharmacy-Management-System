@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.PurchaseController" style="-fx-background-color: #f7f9fc;">
+    <top><VBox spacing="5" style="-fx-padding: 4 0 14 0;">
+        <Label text="Record purchase" style="-fx-font-size: 25px; -fx-font-weight: bold;" />
+        <Label text="One medicine per purchase. Enter prices in rupees; they are stored as paise." style="-fx-text-fill: #667085;" />
+    </VBox></top>
+    <center><VBox spacing="14" maxWidth="720" style="-fx-padding: 16; -fx-background-color: white; -fx-border-color: #dce2ea; -fx-border-radius: 5;">
+        <GridPane hgap="12" vgap="10">
+            <columnConstraints><ColumnConstraints minWidth="160" /><ColumnConstraints hgrow="ALWAYS" /></columnConstraints>
+            <Label text="Supplier *" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+            <ComboBox fx:id="supplierComboBox" promptText="Select supplier" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+            <Label text="Invoice number *" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+            <TextField fx:id="invoiceNumberField" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+            <Label text="Purchase date *" GridPane.rowIndex="2" GridPane.columnIndex="0" />
+            <DatePicker fx:id="purchaseDatePicker" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1" />
+            <Label text="Medicine *" GridPane.rowIndex="3" GridPane.columnIndex="0" />
+            <ComboBox fx:id="medicineComboBox" promptText="Select medicine" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1" />
+            <Label text="Batch number *" GridPane.rowIndex="4" GridPane.columnIndex="0" />
+            <TextField fx:id="batchNumberField" GridPane.rowIndex="4" GridPane.columnIndex="1" />
+            <Label text="Manufacturing date *" GridPane.rowIndex="5" GridPane.columnIndex="0" />
+            <DatePicker fx:id="mfgDatePicker" maxWidth="Infinity" GridPane.rowIndex="5" GridPane.columnIndex="1" />
+            <Label text="Expiry date *" GridPane.rowIndex="6" GridPane.columnIndex="0" />
+            <DatePicker fx:id="expiryDatePicker" maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1" />
+            <Label text="Quantity *" GridPane.rowIndex="7" GridPane.columnIndex="0" />
+            <TextField fx:id="quantityField" promptText="Whole number greater than zero" GridPane.rowIndex="7" GridPane.columnIndex="1" />
+            <Label text="Purchase price (₹) *" GridPane.rowIndex="8" GridPane.columnIndex="0" />
+            <TextField fx:id="purchasePriceField" promptText="For example, 12.50" GridPane.rowIndex="8" GridPane.columnIndex="1" />
+            <Label text="Selling price (₹) *" GridPane.rowIndex="9" GridPane.columnIndex="0" />
+            <TextField fx:id="sellingPriceField" promptText="For example, 15.00" GridPane.rowIndex="9" GridPane.columnIndex="1" />
+        </GridPane>
+        <Button text="Save purchase" onAction="#savePurchase" maxWidth="Infinity" />
+        <Label fx:id="statusLabel" wrapText="true" style="-fx-text-fill: #344054;" />
+    </VBox></center>
+</BorderPane>

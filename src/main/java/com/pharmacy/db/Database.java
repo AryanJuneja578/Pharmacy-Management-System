@@ -56,6 +56,20 @@ public final class Database {
         return value.trim();
     }
 
+    /** Opens a connection only when the configured app URL selects the production app schema. */
+    public static Connection connectApplication() throws SQLException, IOException {
+        Properties settings = loadSettings();
+        Connection connection = connect(requiredSetting(settings, "db.url"),
+                requiredSetting(settings, "db.user"), requiredSetting(settings, "db.password"));
+        try {
+            verifyDatabase(connection, "pharmacy");
+            return connection;
+        } catch (SQLException e) {
+            connection.close();
+            throw e;
+        }
+    }
+
     public static Connection connect(String url, String username, String password) throws SQLException {
         Connection connection = DriverManager.getConnection(url, username, password);
         try (Statement statement = connection.createStatement()) {
@@ -84,7 +98,8 @@ public final class Database {
             if (message != null && (message.startsWith("Existing MySQL schema is incompatible:")
                     || message.startsWith("MySQL 8.0.16 or newer is required;")
                     || message.startsWith("Could not interpret MySQL server version:"))) return message;
-            return "Database setup failed. Check MySQL version, database schema, and user permissions.";
+            if (state != null && state.startsWith("23")) return "MySQL rejected the change because of a database constraint. Check the record values and related records.";
+            return "Database operation failed" + (state == null ? ". Check the database schema and user permissions." : " (SQL state " + state + "). Check the database schema and user permissions.");
         }
         return error.getMessage();
     }

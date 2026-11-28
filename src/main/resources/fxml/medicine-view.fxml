@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.MedicineController" style="-fx-background-color: #f7f9fc;">
+    <top><VBox spacing="10" style="-fx-padding: 4 0 14 0;">
+        <Label text="Medicines" style="-fx-font-size: 25px; -fx-font-weight: bold;" />
+        <HBox spacing="8" alignment="CENTER_LEFT">
+            <TextField fx:id="searchField" promptText="Search by medicine name" onAction="#search" HBox.hgrow="ALWAYS" />
+            <Button text="Search" onAction="#search" />
+        </HBox>
+    </VBox></top>
+    <center><HBox spacing="16">
+        <TableView fx:id="recordsTable" HBox.hgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="nameColumn" text="Name" prefWidth="150" />
+                <TableColumn fx:id="manufacturerColumn" text="Manufacturer" prefWidth="130" />
+                <TableColumn fx:id="categoryColumn" text="Category" prefWidth="100" />
+                <TableColumn fx:id="unitColumn" text="Unit" prefWidth="75" />
+                <TableColumn fx:id="reorderLevelColumn" text="Reorder" prefWidth="70" />
+            </columns>
+        </TableView>
+        <VBox spacing="8" prefWidth="250" minWidth="230" style="-fx-padding: 12; -fx-background-color: white; -fx-border-color: #dce2ea; -fx-border-radius: 5;">
+            <Label text="Medicine details" style="-fx-font-size: 16px; -fx-font-weight: bold;" />
+            <TextField fx:id="nameField" promptText="Name *" />
+            <TextField fx:id="manufacturerField" promptText="Manufacturer *" />
+            <TextField fx:id="categoryField" promptText="Category *" />
+            <TextField fx:id="unitField" promptText="Unit *" />
+            <TextField fx:id="reorderLevelField" promptText="Reorder level (0 or more) *" />
+            <Button text="Add medicine" onAction="#add" maxWidth="Infinity" />
+            <Button text="Save changes" onAction="#edit" maxWidth="Infinity" />
+            <Button fx:id="deactivateButton" text="Deactivate" onAction="#deactivate" maxWidth="Infinity" disable="true" />
+            <Button text="Clear form and selection" onAction="#clearForm" maxWidth="Infinity" />
+        </VBox>
+    </HBox></center>
+    <bottom><Label fx:id="statusLabel" wrapText="true" style="-fx-padding: 10 0 0 0; -fx-text-fill: #344054;" /></bottom>
+</BorderPane>
