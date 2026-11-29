@@ -1,5 +1,6 @@
 package com.pharmacy.db;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +19,8 @@ class DatabaseSchemaTest {
 
     @BeforeAll
     static void connectOnlyToTestDatabase() throws Exception {
+        Assumptions.assumeTrue(Database.isTestDatabaseAvailable(),
+                "Skipping MySQL schema test: db.properties missing or database server unreachable.");
         Properties properties = Database.loadSettings();
         testUrl = Database.requiredSetting(properties, "db.test.url");
         username = Database.requiredSetting(properties, "db.user");

@@ -2,11 +2,49 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.SalesController" spacing="12" style="-fx-padding: 18;">
-    <Label text="New sale" style="-fx-font-size: 22px; -fx-font-weight: bold;" />
-    <HBox spacing="10"><Label text="Medicine"/><ComboBox fx:id="medicineBox" prefWidth="260"/><Label text="Quantity"/><TextField fx:id="quantityField" promptText="Whole number" prefWidth="130"/><Button text="Save sale" onAction="#saveSale"/></HBox>
-    <Label fx:id="errorLabel" wrapText="true" style="-fx-text-fill: #b42318;" />
+
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.SalesController" spacing="12" style="-fx-padding: 20; -fx-background-color: #f7f9fc;">
+    <VBox spacing="4">
+        <Label text="Sales &amp; Billing Counter" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1e293b;" />
+        <Label text="Select a customer, add medicines to the cart, and generate itemized receipts." style="-fx-text-fill: #64748b;" />
+    </VBox>
+
+    <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 8 0 0 0;">
+        <Label text="Customer:" style="-fx-font-weight: bold; -fx-text-fill: #334155;" />
+        <ComboBox fx:id="customerBox" promptText="Walk-in Customer (Optional)" prefWidth="260" />
+    </HBox>
+
+    <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: white; -fx-padding: 12; -fx-background-radius: 6; -fx-border-color: #e2e8f0; -fx-border-radius: 6;">
+        <Label text="Medicine:" style="-fx-font-weight: bold;" />
+        <ComboBox fx:id="medicineBox" promptText="Select medicine..." prefWidth="240" />
+        <Label text="Quantity:" style="-fx-font-weight: bold;" />
+        <TextField fx:id="quantityField" promptText="e.g. 2" prefWidth="90" />
+        <Button text="+ Add to Cart" onAction="#addToCart" style="-fx-background-color: #0284c7; -fx-text-fill: white; -fx-font-weight: bold;" />
+        <Button text="Quick 1-Item Sell" onAction="#saveSale" style="-fx-background-color: #e2e8f0; -fx-text-fill: #334155;" />
+    </HBox>
+
+    <Label text="Current Cart" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #334155; -fx-padding: 4 0 0 0;" />
+    <TableView fx:id="cartTable" prefHeight="220" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="cartMedicineColumn" text="Medicine" prefWidth="280" />
+            <TableColumn fx:id="cartUnitColumn" text="Unit" prefWidth="120" />
+            <TableColumn fx:id="cartQuantityColumn" text="Quantity" prefWidth="120" />
+        </columns>
+    </TableView>
+
+    <HBox spacing="14" alignment="CENTER_LEFT">
+        <Button text="Remove Selected" onAction="#removeFromCart" />
+        <Button text="Clear Cart" onAction="#clearCart" />
+        <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS" spacing="12">
+            <Label fx:id="cartCountLabel" text="0 items in cart" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #475569;" />
+            <Button text="Checkout &amp; Print Receipt" onAction="#checkoutCart" style="-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 8 16;" />
+        </HBox>
+    </HBox>
+
+    <Label fx:id="errorLabel" wrapText="true" style="-fx-text-fill: #dc2626; -fx-font-weight: bold;" />
 </VBox>

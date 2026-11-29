@@ -39,6 +39,27 @@ public final class Database {
         }
     }
 
+    /**
+     * Checks if db.properties exists and the test database is accessible.
+     * Allows integration tests to skip cleanly in environments without a local MySQL instance.
+     */
+    public static boolean isTestDatabaseAvailable() {
+        if (!Files.isRegularFile(CONFIG_FILE)) {
+            return false;
+        }
+        try {
+            Properties settings = loadSettings();
+            String url = requiredSetting(settings, "db.test.url");
+            String user = requiredSetting(settings, "db.user");
+            String pass = requiredSetting(settings, "db.password");
+            try (Connection conn = connect(url, user, pass)) {
+                return true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public static Properties loadSettings() throws IOException {
         if (!Files.isRegularFile(CONFIG_FILE)) {
             throw new IOException("Missing db.properties. Copy db.properties.example to db.properties and set both local MySQL URLs and credentials.");

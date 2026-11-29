@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.InventoryController" style="-fx-background-color: #f7f9fc;">
-    <top><VBox spacing="5" style="-fx-padding: 4 0 14 0;">
-        <Label text="Inventory" style="-fx-font-size: 25px; -fx-font-weight: bold;" />
-        <Label text="Stock quantities are shown by batch." style="-fx-text-fill: #667085;" />
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.InventoryController" style="-fx-background-color: #f7f9fc; -fx-padding: 18;">
+    <top><VBox spacing="8" style="-fx-padding: 0 0 14 0;">
+        <Label text="Inventory &amp; Batch Management" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1e293b;" />
+        <Label text="Track stock quantities by batch. Select a batch to record disposals or create serialized audit backups." style="-fx-text-fill: #64748b;" />
+        <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 6 0 0 0;">
+            <Button text="Dispose Selected Batch" onAction="#disposeSelectedBatch" style="-fx-background-color: #ef4444; -fx-text-fill: white; -fx-font-weight: bold;" />
+            <Button text="Backup Inventory (.ser)" onAction="#createBackup" style="-fx-background-color: #475569; -fx-text-fill: white;" />
+            <Button text="Refresh Stock" onAction="#refresh" />
+        </HBox>
     </VBox></top>
     <center><TableView fx:id="inventoryTable">
         <columns>
@@ -18,5 +26,5 @@
             <TableColumn fx:id="quantityColumn" text="Quantity" prefWidth="110" />
         </columns>
     </TableView></center>
-    <bottom><Label fx:id="statusLabel" wrapText="true" style="-fx-padding: 10 0 0 0; -fx-text-fill: #344054;" /></bottom>
+    <bottom><Label fx:id="statusLabel" wrapText="true" style="-fx-padding: 10 0 0 0; -fx-text-fill: #344054; -fx-font-weight: bold;" /></bottom>
 </BorderPane>

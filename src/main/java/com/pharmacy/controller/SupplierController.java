@@ -103,7 +103,8 @@ public class SupplierController {
     private void clearFields() { nameField.clear(); phoneField.clear(); addressField.clear(); }
 
     private void showFailure(Exception error) {
-        String message = error instanceof IllegalArgumentException ? error.getMessage() : Database.describeFailure(error);
+        String message = (error instanceof com.pharmacy.exception.PharmacyException || error instanceof IllegalArgumentException)
+                ? error.getMessage() : Database.describeFailure(error);
         statusLabel.setText(message == null ? "The operation failed." : message);
     }
 }

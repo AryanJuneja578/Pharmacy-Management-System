@@ -63,7 +63,8 @@ public class PurchaseController {
     }
 
     private void showFailure(Exception error) {
-        String message = error instanceof IllegalArgumentException ? error.getMessage() : Database.describeFailure(error);
+        String message = (error instanceof com.pharmacy.exception.PharmacyException || error instanceof IllegalArgumentException)
+                ? error.getMessage() : Database.describeFailure(error);
         statusLabel.setText(message == null ? "The purchase could not be saved." : message);
     }
 }

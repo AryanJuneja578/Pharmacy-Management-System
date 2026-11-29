@@ -1,6 +1,8 @@
 package com.pharmacy.service;
 
 import com.pharmacy.dao.DashboardDao;
+import com.pharmacy.dao.JdbcDashboardDao;
+import com.pharmacy.dao.JdbcSaleDao;
 import com.pharmacy.dao.SaleDao;
 import com.pharmacy.db.ConnectionProvider;
 import com.pharmacy.db.Database;
@@ -37,6 +39,8 @@ class SaleServiceTest {
     private final List<Long> saleIds = new ArrayList<>();
 
     @BeforeAll static void configureTestDatabase() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(Database.isTestDatabaseAvailable(),
+                "Skipping MySQL sale test: db.properties missing or database server unreachable.");
         Properties settings = Database.loadSettings();
         testUrl = Database.requiredSetting(settings, "db.test.url");
         username = Database.requiredSetting(settings, "db.user");
@@ -46,8 +50,8 @@ class SaleServiceTest {
         try (Connection connection = openVerifiedTestConnection()) { Database.verifyServerVersion(connection); }
         Database.initializeForTests(testUrl, username, password);
         ConnectionProvider provider = SaleServiceTest::openVerifiedTestConnection;
-        sales = new SaleService(new SaleDao(provider));
-        dashboard = new DashboardDao(provider);
+        sales = new SaleService(new JdbcSaleDao(provider));
+        dashboard = new JdbcDashboardDao(provider);
     }
 
     @BeforeEach void makeMedicine() throws Exception {

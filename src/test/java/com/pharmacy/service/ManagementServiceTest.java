@@ -1,13 +1,17 @@
 package com.pharmacy.service;
 
+import com.pharmacy.dao.CustomerDao;
+import com.pharmacy.dao.JdbcCustomerDao;
+import com.pharmacy.dao.JdbcMedicineDao;
+import com.pharmacy.dao.JdbcSupplierDao;
 import com.pharmacy.dao.MedicineDao;
 import com.pharmacy.dao.SupplierDao;
-import com.pharmacy.dao.CustomerDao;
 import com.pharmacy.db.ConnectionProvider;
 import com.pharmacy.db.Database;
 import com.pharmacy.model.Medicine;
 import com.pharmacy.model.Supplier;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +40,8 @@ class ManagementServiceTest {
 
     @BeforeAll
     static void setUpTestDatabase() throws Exception {
+        Assumptions.assumeTrue(Database.isTestDatabaseAvailable(),
+                "Skipping MySQL management test: db.properties missing or database server unreachable.");
         Properties settings = Database.loadSettings();
         testUrl = Database.requiredSetting(settings, "db.test.url");
         username = Database.requiredSetting(settings, "db.user");
@@ -49,9 +55,9 @@ class ManagementServiceTest {
         }
         Database.initializeForTests(testUrl, username, password);
         ConnectionProvider verifiedTestConnections = ManagementServiceTest::openVerifiedTestConnection;
-        medicines = new MedicineService(new MedicineDao(verifiedTestConnections));
-        suppliers = new SupplierService(new SupplierDao(verifiedTestConnections));
-        customers = new CustomerService(new CustomerDao(verifiedTestConnections));
+        medicines = new MedicineService(new JdbcMedicineDao(verifiedTestConnections));
+        suppliers = new SupplierService(new JdbcSupplierDao(verifiedTestConnections));
+        customers = new CustomerService(new JdbcCustomerDao(verifiedTestConnections));
     }
 
     @AfterEach
