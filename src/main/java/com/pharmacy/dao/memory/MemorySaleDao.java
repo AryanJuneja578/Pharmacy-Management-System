@@ -99,8 +99,9 @@ public class MemorySaleDao implements SaleDao {
         @Override
         public void close() {
             if (!committed) {
-                for (Runnable r : rollbackActions) {
-                    r.run();
+                // Undo the latest change first when a batch appears in multiple cart rows.
+                for (int i = rollbackActions.size() - 1; i >= 0; i--) {
+                    rollbackActions.get(i).run();
                 }
             }
         }

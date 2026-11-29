@@ -10,10 +10,9 @@
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.pharmacy.controller.InventoryController" style="-fx-background-color: #f7f9fc; -fx-padding: 18;">
     <top><VBox spacing="8" style="-fx-padding: 0 0 14 0;">
         <Label text="Inventory &amp; Batch Management" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #1e293b;" />
-        <Label text="Track stock quantities by batch. Select a batch to record disposals or create serialized audit backups." style="-fx-text-fill: #64748b;" />
+        <Label text="Track stock quantities by batch. Select a batch to record disposals." style="-fx-text-fill: #64748b;" />
         <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 6 0 0 0;">
             <Button text="Dispose Selected Batch" onAction="#disposeSelectedBatch" style="-fx-background-color: #ef4444; -fx-text-fill: white; -fx-font-weight: bold;" />
-            <Button text="Backup Inventory (.ser)" onAction="#createBackup" style="-fx-background-color: #475569; -fx-text-fill: white;" />
             <Button text="Refresh Stock" onAction="#refresh" />
         </HBox>
     </VBox></top>

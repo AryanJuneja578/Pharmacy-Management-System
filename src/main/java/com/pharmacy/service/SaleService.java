@@ -2,10 +2,10 @@ package com.pharmacy.service;
 
 import com.pharmacy.dao.CustomerDao;
 import com.pharmacy.dao.JdbcCustomerDao;
-import com.pharmacy.dao.JdbcSaleDao;
 import com.pharmacy.dao.SaleDao;
 import com.pharmacy.exception.InsufficientStockException;
 import com.pharmacy.exception.ValidationException;
+import com.pharmacy.model.CartItem;
 import com.pharmacy.model.Customer;
 import com.pharmacy.model.SaleLine;
 import com.pharmacy.model.SaleReceipt;
@@ -50,61 +50,70 @@ public class SaleService {
             throw new ValidationException("Select a medicine to sell.");
         }
         int quantity = parseQuantity(requestedQuantity);
-        LocalDate saleDate = LocalDate.now();
-
-        String customerName = "Walk-in Customer";
-        if (customerId != null && customerId > 0) {
-            Optional<Customer> cust = customers.findById(customerId);
-            if (cust.isPresent()) {
-                customerName = cust.get().getName();
-            }
-        }
-
-        try (SaleDao.SaleTransaction transaction = sales.beginTransaction()) {
-            SaleDao.LockedStock stock = transaction.lockSellableBatches(medicineId, saleDate);
-
-            // Sort batches strictly by earliest expiry date (FEFO rule)
-            List<SellableBatch> batches = stock.batches().stream()
-                    .sorted(Comparator.comparing(SellableBatch::expiryDate).thenComparingLong(SellableBatch::id))
-                    .toList();
-
-            long available = batches.stream().mapToLong(SellableBatch::quantity).sum();
-            if (available < quantity) {
-                logger.warning("Insufficient stock for medicine #" + medicineId + ": requested " + quantity + ", available " + available);
-                throw new InsufficientStockException(medicineId, quantity, available);
-            }
-
-            List<Allocation> allocations = allocate(batches, quantity);
-            long totalPaise = allocations.stream().mapToLong(Allocation::totalPaise).reduce(0, Math::addExact);
-
-            long saleId = transaction.insertSale(customerId, saleDate, totalPaise);
-            for (Allocation allocation : allocations) {
-                transaction.decreaseBatch(allocation.batch().id(), allocation.quantity());
-                transaction.insertSaleItem(saleId, allocation.batch().id(), allocation.quantity(),
-                        allocation.batch().sellingPricePaise());
-            }
-            transaction.commit();
-
-            List<SaleLine> lines = allocations.stream().map(allocation -> new SaleLine(
-                    allocation.batch().batchNumber(), allocation.quantity(),
-                    allocation.batch().sellingPricePaise(), allocation.totalPaise())).toList();
-
-            logger.info("Sale #" + saleId + " completed for medicine '" + stock.medicineName() + "', customer: " + customerName);
-            return new SaleReceipt(saleId, customerId, customerName, stock.medicineName(), saleDate, lines, totalPaise);
-        }
+        return completeSale(customerId, List.of(new SaleRequest(medicineId, quantity))).getFirst();
     }
 
-    public List<SaleReceipt> checkout(Long customerId, List<com.pharmacy.model.CartItem> items) throws Exception {
+    public List<SaleReceipt> checkout(Long customerId, List<CartItem> items) throws Exception {
         if (items == null || items.isEmpty()) {
             throw new ValidationException("Cart is empty. Add at least one medicine before checkout.");
         }
-        List<SaleReceipt> receipts = new ArrayList<>();
-        for (com.pharmacy.model.CartItem item : items) {
-            SaleReceipt receipt = sell(customerId, item.getMedicineId(), String.valueOf(item.getQuantity()));
-            receipts.add(receipt);
+        List<SaleRequest> requests = new ArrayList<>();
+        for (CartItem item : items) {
+            if (item == null || item.getMedicineId() <= 0) {
+                throw new ValidationException("Select a medicine to sell.");
+            }
+            requests.add(new SaleRequest(item.getMedicineId(), parseQuantity(String.valueOf(item.getQuantity()))));
         }
+        return completeSale(customerId, requests);
+    }
+
+    private List<SaleReceipt> completeSale(Long customerId, List<SaleRequest> requests) throws Exception {
+        LocalDate saleDate = LocalDate.now();
+        String customerName = "Walk-in Customer";
+        if (customerId != null && customerId > 0) {
+            Optional<Customer> customer = customers.findById(customerId);
+            if (customer.isPresent()) customerName = customer.get().getName();
+        }
+
+        List<SaleReceipt> receipts = new ArrayList<>();
+        // Every cart row uses the same transaction (and JDBC connection).
+        // Closing without a successful commit rolls back all rows.
+        try (SaleDao.SaleTransaction transaction = sales.beginTransaction()) {
+            long grandTotal = 0;
+            for (SaleRequest request : requests) {
+                SaleDao.LockedStock stock = transaction.lockSellableBatches(request.medicineId(), saleDate);
+                List<SellableBatch> batches = stock.batches().stream()
+                        .sorted(Comparator.comparing(SellableBatch::expiryDate).thenComparingLong(SellableBatch::id))
+                        .toList();
+                long available = batches.stream().mapToLong(SellableBatch::quantity).sum();
+                if (available < request.quantity()) {
+                    throw new InsufficientStockException(request.medicineId(), request.quantity(), available);
+                }
+
+                List<Allocation> allocations = allocate(batches, request.quantity());
+                long totalPaise = allocations.stream().mapToLong(Allocation::totalPaise).reduce(0, Math::addExact);
+                grandTotal = Math.addExact(grandTotal, totalPaise);
+                long saleId = transaction.insertSale(customerId, saleDate, totalPaise);
+                for (Allocation allocation : allocations) {
+                    transaction.decreaseBatch(allocation.batch().id(), allocation.quantity());
+                    transaction.insertSaleItem(saleId, allocation.batch().id(), allocation.quantity(),
+                            allocation.batch().sellingPricePaise());
+                }
+                List<SaleLine> lines = allocations.stream().map(allocation -> new SaleLine(
+                        allocation.batch().batchNumber(), allocation.quantity(),
+                        allocation.batch().sellingPricePaise(), allocation.totalPaise())).toList();
+                receipts.add(new SaleReceipt(saleId, customerId, customerName, stock.medicineName(),
+                        saleDate, lines, totalPaise));
+            }
+            transaction.commit();
+        } catch (ArithmeticException e) {
+            throw new ValidationException("Total amount is too large.");
+        }
+        logger.info("Checkout completed for " + receipts.size() + " cart row(s).");
         return receipts;
     }
+
+    private record SaleRequest(long medicineId, int quantity) { }
 
     private static List<Allocation> allocate(List<SellableBatch> batches, int requested) {
         int remaining = requested;

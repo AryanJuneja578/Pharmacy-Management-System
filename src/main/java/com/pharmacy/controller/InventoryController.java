@@ -3,7 +3,6 @@ package com.pharmacy.controller;
 import com.pharmacy.db.Database;
 import com.pharmacy.exception.PharmacyException;
 import com.pharmacy.model.InventoryBatch;
-import com.pharmacy.service.AuditBackupService;
 import com.pharmacy.service.DisposalService;
 import com.pharmacy.service.InventoryService;
 import javafx.beans.property.ReadOnlyIntegerWrapper;
@@ -22,13 +21,11 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 
-import java.io.File;
 import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Controller for tracking stock inventory, disposing expired/damaged batches,
- * and creating serialized audit backups.
+ * Controller for tracking stock inventory and disposing expired/damaged batches.
  */
 public class InventoryController {
     @FXML private TableView<InventoryBatch> inventoryTable;
@@ -39,7 +36,6 @@ public class InventoryController {
 
     private final InventoryService inventory = new InventoryService();
     private final DisposalService disposals = new DisposalService();
-    private final AuditBackupService backups = new AuditBackupService();
 
     @FXML
     private void initialize() {
@@ -118,25 +114,6 @@ public class InventoryController {
                 showError(e, "Disposal operation failed.");
             }
         });
-    }
-
-    @FXML
-    private void createBackup() {
-        try {
-            List<InventoryBatch> currentItems = inventoryTable.getItems();
-            File backupFile = backups.saveBackup("Inventory", currentItems);
-
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Backup Created");
-            alert.setHeaderText("Serialized Backup Successful");
-            alert.setContentText("Successfully serialized " + currentItems.size() + " inventory records to:\n" +
-                    backupFile.getAbsolutePath() + "\n\n(Demonstrating Java Object Serialization from Unit 3).");
-            alert.showAndWait();
-
-            statusLabel.setText("Backup serialized to: " + backupFile.getName());
-        } catch (Exception e) {
-            showError(e, "Failed to create serialized backup.");
-        }
     }
 
     private void showError(Exception error, String fallback) {
